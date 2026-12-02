@@ -52,6 +52,10 @@ public sealed class ArcGISTopDownCameraController : MonoBehaviour
     private float previousPinchDistance;
     private bool pinchBlocked;
     private bool pinchActive;
+    private int pinchFirstId;
+    private int pinchSecondId;
+    private string pinchBlockReason = string.Empty;
+    private readonly List<MultiTouchReader.TouchSample> touchSamples = new();
     private readonly List<RaycastResult> uiRaycastResults = new();
     private ArcGISSpatialReference wgs84;
     private bool isDragging;
@@ -142,29 +146,40 @@ public sealed class ArcGISTopDownCameraController : MonoBehaviour
         SetCameraPosition(currentLatitude, currentLongitude);
     }
 
+    public float CurrentZoom => currentZoom;
+
+    /// <summary>Resumen para el diagnostico en pantalla: que dedos se ven y como va el pellizco.</summary>
+    public string DescribeTouchState()
+    {
+        var pinchState = !pinchActive ? "sin pellizco" : pinchBlocked ? $"pellizco BLOQUEADO por UI ({pinchBlockReason})" : "pellizco activo";
+        return $"{MultiTouchReader.Describe()}\nZoom mapa x{currentZoom:0.00} | {pinchState}";
+    }
+
     private bool HandlePinchInput()
     {
-#if ENABLE_INPUT_SYSTEM
-        var touches = UnityEngine.InputSystem.EnhancedTouch.Touch.activeTouches;
-        if (touches.Count >= 2)
+        MultiTouchReader.Read(touchSamples);
+        if (touchSamples.Count >= 2)
         {
             isDragging = false;
-            var first = touches[0].screenPosition;
-            var second = touches[1].screenPosition;
+            var first = touchSamples[0].Position;
+            var second = touchSamples[1].Position;
             var distance = Vector2.Distance(first, second);
-            if (!pinchActive)
+            if (!pinchActive || touchSamples[0].Id != pinchFirstId || touchSamples[1].Id != pinchSecondId)
             {
                 pinchActive = true;
-                pinchBlocked = IsPointerOverBlockingUi(first) || IsPointerOverBlockingUi(second);
+                pinchFirstId = touchSamples[0].Id;
+                pinchSecondId = touchSamples[1].Id;
+                pinchBlocked = IsPointerOverBlockingUi(first, out pinchBlockReason) || IsPointerOverBlockingUi(second, out pinchBlockReason);
             }
             else if (!pinchBlocked && previousPinchDistance > 1f && distance > 1f)
             {
                 SetZoom(currentZoom * Mathf.Pow(distance / previousPinchDistance, pinchSensitivity));
             }
+
             previousPinchDistance = distance;
             return true;
         }
-#endif
+
         if (pinchActive)
         {
             pinchActive = false;
@@ -172,6 +187,7 @@ public sealed class ArcGISTopDownCameraController : MonoBehaviour
             isDragging = false;
             return true;
         }
+
         return false;
     }
 
@@ -314,6 +330,12 @@ public sealed class ArcGISTopDownCameraController : MonoBehaviour
 
     private bool IsPointerOverBlockingUi(Vector2 screenPosition)
     {
+        return IsPointerOverBlockingUi(screenPosition, out _);
+    }
+
+    private bool IsPointerOverBlockingUi(Vector2 screenPosition, out string blockingObjectName)
+    {
+        blockingObjectName = string.Empty;
         if (EventSystem.current == null)
         {
             return false;
@@ -329,8 +351,10 @@ public sealed class ArcGISTopDownCameraController : MonoBehaviour
 
         for (var index = 0; index < uiRaycastResults.Count; index++)
         {
-            if (uiRaycastResults[index].gameObject.GetComponentInParent<UnityEngine.UI.Selectable>() != null)
+            var selectable = uiRaycastResults[index].gameObject.GetComponentInParent<UnityEngine.UI.Selectable>();
+            if (selectable != null && selectable.isActiveAndEnabled)
             {
+                blockingObjectName = selectable.name;
                 return true;
             }
         }

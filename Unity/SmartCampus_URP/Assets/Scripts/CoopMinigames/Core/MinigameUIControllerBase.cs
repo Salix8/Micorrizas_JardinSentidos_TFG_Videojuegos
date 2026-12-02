@@ -49,6 +49,8 @@ namespace SmartCampus.Coop.Minigames
         [SerializeField, Min(0.01f)] private float pinchSensitivity = 1f;
         [Tooltip("Muestra los botones - + 1:1. El zoom con dos dedos funciona igualmente sin ellos.")]
         [SerializeField] private bool showZoomButtons;
+        [Tooltip("Muestra abajo que toques detecta el movil y el estado del zoom. Desactivar para la version final.")]
+        [SerializeField] private bool showTouchDebug = true;
 
         private bool hasFailureFeedbackBaseline;
         private int lastFailureFeedbackCount;
@@ -64,7 +66,7 @@ namespace SmartCampus.Coop.Minigames
                 if (area != null && area.GetComponent<MinigameZoomView>() == null)
                 {
                     var zoom = area.gameObject.AddComponent<MinigameZoomView>();
-                    zoom.Configure(maximumZoom, zoomStep, pinchSensitivity, showZoomButtons);
+                    zoom.Configure(maximumZoom, zoomStep, pinchSensitivity, showZoomButtons, showTouchDebug);
                 }
             }
         }

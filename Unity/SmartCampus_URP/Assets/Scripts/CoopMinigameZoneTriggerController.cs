@@ -50,6 +50,7 @@ public sealed class CoopMinigameZoneTriggerController : MonoBehaviour
     private string debugBlocker;
     private string debugState = string.Empty;
     private CoopZoneDebugOverlay debugOverlay;
+    private ArcGISTopDownCameraController mapCameraController;
     private readonly System.Text.StringBuilder debugBuilder = new();
 
     private void Awake()
@@ -326,6 +327,12 @@ public sealed class CoopMinigameZoneTriggerController : MonoBehaviour
         var isServer = coopSessionCoordinator != null && coopSessionCoordinator.IsServer;
         debugBuilder.Append("<b>Zonas</b> (").Append(isServer ? "host" : "cliente").Append(")\n");
         debugBuilder.Append(debugState).Append('\n');
+
+        mapCameraController ??= FindFirstObjectByType<ArcGISTopDownCameraController>();
+        if (mapCameraController != null)
+        {
+            debugBuilder.Append(mapCameraController.DescribeTouchState()).Append('\n');
+        }
 
         BuildActivePlayerIds();
         if (activePlayerIds.Count == 0)

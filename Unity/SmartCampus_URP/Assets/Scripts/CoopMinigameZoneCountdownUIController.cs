@@ -11,6 +11,8 @@ public sealed class CoopMinigameZoneCountdownUIController : MonoBehaviour
     [SerializeField] private TMP_Text titleLabel;
     [SerializeField] private TMP_Text subtitleLabel;
     [SerializeField] private TMP_Text timerLabel;
+    [Tooltip("Esfera estilo cine antiguo. Si está asignada, sustituye a la barra radial y al temporizador de texto.")]
+    [SerializeField] private FilmLeaderCountdownView filmLeaderView;
 
     [Header("Labels")]
     [SerializeField] private string defaultTitle = "Zona cooperativa";
@@ -39,6 +41,11 @@ public sealed class CoopMinigameZoneCountdownUIController : MonoBehaviour
             progressFillImage.fillAmount = Mathf.Clamp01(progress01);
         }
 
+        if (filmLeaderView != null)
+        {
+            filmLeaderView.SetRemaining(remainingSeconds);
+        }
+
         if (titleLabel != null)
         {
             titleLabel.text = defaultTitle;
@@ -49,7 +56,7 @@ public sealed class CoopMinigameZoneCountdownUIController : MonoBehaviour
             subtitleLabel.text = string.Format(subtitleFormat, zoneDisplayName);
         }
 
-        if (timerLabel != null)
+        if (timerLabel != null && filmLeaderView == null)
         {
             timerLabel.text = Mathf.Max(0f, remainingSeconds).ToString("0.0s");
         }
@@ -60,7 +67,7 @@ public sealed class CoopMinigameZoneCountdownUIController : MonoBehaviour
         Show(zoneDisplayName, durationSeconds > 0f ? 1f - remainingSeconds / durationSeconds : 1f, remainingSeconds);
         if (titleLabel != null) titleLabel.text = retryTitle;
         if (subtitleLabel != null) subtitleLabel.text = retryMessage;
-        if (timerLabel != null) timerLabel.text = Mathf.CeilToInt(Mathf.Max(0f, remainingSeconds)) + " s";
+        if (timerLabel != null && filmLeaderView == null) timerLabel.text = Mathf.CeilToInt(Mathf.Max(0f, remainingSeconds)) + " s";
     }
 
     public void Hide()
@@ -89,6 +96,10 @@ public sealed class CoopMinigameZoneCountdownUIController : MonoBehaviour
         titleLabel ??= FindText("TitleLabel");
         subtitleLabel ??= FindText("SubtitleLabel");
         timerLabel ??= FindText("TimerLabel");
+        if (filmLeaderView == null)
+        {
+            filmLeaderView = GetComponentInChildren<FilmLeaderCountdownView>(true);
+        }
     }
 
     private Image FindImage(string childName)

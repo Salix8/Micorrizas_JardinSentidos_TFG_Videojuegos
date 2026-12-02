@@ -28,6 +28,10 @@ namespace SmartCampus.Coop.Minigames
         private float zoomStep = 0.25f;
         private float pinchSensitivity = 1f;
         private bool showZoomButtons;
+        private bool showTouchDebug;
+        private float nextDebugRefreshTime;
+        private CoopZoneDebugOverlay debugOverlay;
+        private readonly System.Collections.Generic.List<MultiTouchReader.TouchSample> touchSamples = new();
 
         private RectTransform viewport;
         private RectTransform content;
@@ -54,12 +58,13 @@ namespace SmartCampus.Coop.Minigames
         public float CurrentZoom => zoom;
         public RectTransform Content => content;
 
-        public void Configure(float max, float step, float sensitivity, bool showButtons)
+        public void Configure(float max, float step, float sensitivity, bool showButtons, bool showDebug = false)
         {
             maximumZoom = Mathf.Max(1f, max);
             zoomStep = Mathf.Max(0.01f, step);
             pinchSensitivity = Mathf.Max(0.01f, sensitivity);
             showZoomButtons = showButtons;
+            showTouchDebug = showDebug;
         }
 
         private IEnumerator Start()
@@ -144,6 +149,10 @@ namespace SmartCampus.Coop.Minigames
             StopTracking();
             MinigameZoomGesture.End();
             SetContentInteractable(true);
+            if (debugOverlay != null)
+            {
+                debugOverlay.SetVisible(false);
+            }
         }
 
         private void OnDestroy()
@@ -151,6 +160,11 @@ namespace SmartCampus.Coop.Minigames
             if (controls != null)
             {
                 Destroy(controls.gameObject);
+            }
+
+            if (debugOverlay != null)
+            {
+                Destroy(debugOverlay.gameObject);
             }
         }
 
@@ -166,28 +180,27 @@ namespace SmartCampus.Coop.Minigames
             UpdateMouseFallback();
 #endif
             SetContentInteractable(!MinigameZoomGesture.BlocksInteraction);
+            RefreshDebugOverlay();
         }
 
         private void UpdateTouchGesture()
         {
-#if ENABLE_INPUT_SYSTEM
-            var touches = UnityEngine.InputSystem.EnhancedTouch.Touch.activeTouches;
-            var count = touches.Count;
+            var count = MultiTouchReader.Read(touchSamples);
             if (count >= 2)
             {
-                var first = touches[0];
-                var second = touches[1];
-                var firstPosition = first.screenPosition;
-                var secondPosition = second.screenPosition;
+                var first = touchSamples[0];
+                var second = touchSamples[1];
+                var firstPosition = first.Position;
+                var secondPosition = second.Position;
                 var distance = Vector2.Distance(firstPosition, secondPosition);
                 var midpoint = (firstPosition + secondPosition) * 0.5f;
 
-                if (!trackingTwoFingers || first.touchId != firstTouchId || second.touchId != secondTouchId)
+                if (!trackingTwoFingers || first.Id != firstTouchId || second.Id != secondTouchId)
                 {
                     var wasTracking = trackingTwoFingers;
                     trackingTwoFingers = true;
-                    firstTouchId = first.touchId;
-                    secondTouchId = second.touchId;
+                    firstTouchId = first.Id;
+                    secondTouchId = second.Id;
                     startDistance = distance;
                     startMidpoint = midpoint;
                     twoFingerStartTime = Time.unscaledTime;
@@ -235,7 +248,26 @@ namespace SmartCampus.Coop.Minigames
             {
                 MinigameZoomGesture.End();
             }
-#endif
+        }
+
+        private void RefreshDebugOverlay()
+        {
+            if (!showTouchDebug || Time.unscaledTime < nextDebugRefreshTime)
+            {
+                return;
+            }
+
+            nextDebugRefreshTime = Time.unscaledTime + 0.1f;
+            if (debugOverlay == null)
+            {
+                debugOverlay = CoopZoneDebugOverlay.Create(transform, 120f, 22f);
+            }
+
+            debugOverlay.SetVisible(true);
+            var pinchState = !trackingTwoFingers
+                ? "sin dos dedos"
+                : pinchAllowed ? "pellizco activo" : "pellizco ignorado (algun dedo fuera del area de juego)";
+            debugOverlay.SetText($"{MultiTouchReader.Describe()}\nZoom minijuego x{zoom:0.00} | {pinchState}");
         }
 
 #if UNITY_EDITOR || UNITY_STANDALONE

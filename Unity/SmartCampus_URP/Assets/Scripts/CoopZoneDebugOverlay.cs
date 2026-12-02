@@ -14,7 +14,7 @@ public sealed class CoopZoneDebugOverlay : MonoBehaviour
     private Canvas overlayCanvas;
     private TextMeshProUGUI label;
 
-    public static CoopZoneDebugOverlay Create(Transform owner)
+    public static CoopZoneDebugOverlay Create(Transform owner, float panelHeight = 430f, float fontSize = 24f)
     {
         var root = new GameObject("CoopZoneDebugOverlay", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(CoopZoneDebugOverlay));
         if (owner != null && owner.gameObject.scene.IsValid())
@@ -40,7 +40,7 @@ public sealed class CoopZoneDebugOverlay : MonoBehaviour
         panel.pivot = new Vector2(0.5f, 0f);
         panel.offsetMin = new Vector2(16f, 40f);
         panel.offsetMax = new Vector2(-16f, 40f);
-        panel.sizeDelta = new Vector2(panel.sizeDelta.x, 330f);
+        panel.sizeDelta = new Vector2(panel.sizeDelta.x, panelHeight);
         var background = panelObject.GetComponent<Image>();
         background.color = new Color(0f, 0f, 0f, 0.6f);
         background.raycastTarget = false;
@@ -57,7 +57,7 @@ public sealed class CoopZoneDebugOverlay : MonoBehaviour
         view.owner = owner;
         view.overlayCanvas = canvas;
         view.label = labelObject.GetComponent<TextMeshProUGUI>();
-        view.label.fontSize = 24f;
+        view.label.fontSize = fontSize;
         view.label.color = Color.white;
         view.label.alignment = TextAlignmentOptions.TopLeft;
         view.label.raycastTarget = false;
