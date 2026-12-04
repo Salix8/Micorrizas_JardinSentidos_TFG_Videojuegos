@@ -3087,8 +3087,8 @@ MonoBehaviour:
   - {fileID: 480484390}
   countdownDurationSeconds: 3
   evaluationIntervalSeconds: 0.1
-  logZoneTransitionsToConsole: 1
-  showDebugStatusOnScreen: 1
+  logZoneTransitionsToConsole: 0
+  showDebugStatusOnScreen: 0
   incompleteZoneSprite: {fileID: 21300000, guid: a892de30152b67a41a53295fefb14faa, type: 3}
   completedZoneSprite: {fileID: 21300000, guid: a34e41795046a7d44a7365857b5ceb35, type: 3}
   zoneVisualLocalOffset: {x: 0, y: 18, z: 0}
@@ -15636,7 +15636,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2142000001
 RectTransform:
   m_ObjectHideFlags: 0
@@ -16511,7 +16511,7 @@ MonoBehaviour:
   startupTimeoutSeconds: 20
   maxStartupRetries: 2
   retryDelaySeconds: 2
-  logStatusChangesToConsole: 1
+  logStatusChangesToConsole: 0
 --- !u!114 &2143100003
 MonoBehaviour:
   m_ObjectHideFlags: 0

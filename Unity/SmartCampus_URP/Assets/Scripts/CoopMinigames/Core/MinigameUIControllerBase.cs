@@ -50,7 +50,7 @@ namespace SmartCampus.Coop.Minigames
         [Tooltip("Muestra los botones - + 1:1. El zoom con dos dedos funciona igualmente sin ellos.")]
         [SerializeField] private bool showZoomButtons;
         [Tooltip("Muestra abajo que toques detecta el movil y el estado del zoom. Desactivar para la version final.")]
-        [SerializeField] private bool showTouchDebug = true;
+        [SerializeField] private bool showTouchDebug = false;
 
         private bool hasFailureFeedbackBaseline;
         private int lastFailureFeedbackCount;
